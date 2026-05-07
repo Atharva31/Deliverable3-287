@@ -1,0 +1,7 @@
+Appium-Python-Client==3.2.1
+pytest==8.2.2
+pytest-html==4.1.1
+pytest-xdist==3.6.1
+pytest-ordering==0.6
+python-dotenv==1.0.1
+Pillow==10.4.0
