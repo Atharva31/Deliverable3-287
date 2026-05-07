@@ -88,4 +88,5 @@ def plantix_options() -> UiAutomator2Options:
     # UPDATE: replace with real package name and launch activity
     opts.app_package  = os.getenv("PLANTIX_PACKAGE",  "com.peat.GartenBank")
     opts.app_activity = os.getenv("PLANTIX_ACTIVITY", "com.rob.plantix.base.activities.LaunchActivity")
+    opts.uiautomator2_server_launch_timeout = 60000   # ms — default 30s is too tight
     return opts

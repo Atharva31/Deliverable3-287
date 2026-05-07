@@ -1,0 +1,212 @@
+[
+  {
+    "app": "Blossom",
+    "tester": "Atharva Prasanna Mokashi",
+    "plant_disease": "Pepper / Bacterial Spot",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  },
+  {
+    "app": "Plantix",
+    "tester": "Maitreya Umesh Patankar",
+    "plant_disease": "Potato / Late Blight",
+    "passed": 0,
+    "failed": 13,
+    "total": 13,
+    "pass_rate_pct": 0.0,
+    "test_cases": [
+      {
+        "id": "TC1",
+        "description": "Early Late Blight \u2013 small dark patches, <20% leaf covered",
+        "images": [
+          "TC1.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 3.75,
+        "error": ""
+      },
+      {
+        "id": "TC2",
+        "description": "Mid Late Blight \u2013 multiple dark lesions, 30-50% of leaf, brown edges",
+        "images": [
+          "TC2.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 3.24,
+        "error": ""
+      },
+      {
+        "id": "TC3",
+        "description": "Advanced Late Blight \u2013 >60% leaf covered, dark brown/black, severe necrosis",
+        "images": [
+          "TC3.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 3.29,
+        "error": ""
+      },
+      {
+        "id": "TC4",
+        "description": "Late Blight \u2013 bright lighting, green/brown contrast clear",
+        "images": [
+          "TC4.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 3.33,
+        "error": ""
+      },
+      {
+        "id": "TC5",
+        "description": "Late Blight \u2013 underexposed/dim photo",
+        "images": [
+          "TC5.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "image_quality",
+        "execution_time_s": 3.28,
+        "error": ""
+      },
+      {
+        "id": "TC6",
+        "description": "Late Blight \u2013 steep angle, leaf not filling full frame",
+        "images": [
+          "TC6.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 3.26,
+        "error": ""
+      },
+      {
+        "id": "TC7",
+        "description": "Healthy potato leaves \u2013 core negative test #1",
+        "images": [
+          "TC7.jpg"
+        ],
+        "expected_label": "Healthy Plant",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "negative",
+        "execution_time_s": 3.09,
+        "error": ""
+      },
+      {
+        "id": "TC8",
+        "description": "Healthy potato leaves \u2013 core negative test #2",
+        "images": [
+          "TC8.jpg"
+        ],
+        "expected_label": "Healthy Plant",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "negative",
+        "execution_time_s": 3.12,
+        "error": ""
+      },
+      {
+        "id": "TC9",
+        "description": "Blurry image of potato leaf with Late Blight",
+        "images": [
+          "TC9.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "image_quality",
+        "execution_time_s": 3.41,
+        "error": ""
+      },
+      {
+        "id": "TC10",
+        "description": "Partial leaf \u2013 only 40% of leaf visible in frame",
+        "images": [
+          "TC10.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "image_quality",
+        "execution_time_s": 3.33,
+        "error": ""
+      },
+      {
+        "id": "TC11",
+        "description": "Early Blight on potato \u2013 wrong disease (concentric rings, not water-soaked)",
+        "images": [
+          "TC11.jpg"
+        ],
+        "expected_label": "Early Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "domain_rejection",
+        "execution_time_s": 3.33,
+        "error": ""
+      },
+      {
+        "id": "TC12",
+        "description": "Late Blight photo \u2013 portrait orientation, rotated 90\u00b0",
+        "images": [
+          "TC12.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 3.29,
+        "error": ""
+      },
+      {
+        "id": "TC13",
+        "description": "Overexposed Late Blight leaf photo (simulating glare/harsh sunlight)",
+        "images": [
+          "TC13.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Unexpected: 'WebDriver' object has no attribute 'start_activity'",
+        "passed": false,
+        "category": "image_quality",
+        "execution_time_s": 3.25,
+        "error": ""
+      }
+    ]
+  },
+  {
+    "app": "Agrio",
+    "tester": "Vineet Malewar",
+    "plant_disease": "Corn / Gray Leaf Spot",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  },
+  {
+    "app": "Plant.Id",
+    "tester": "Shefali Saini",
+    "plant_disease": "Tomato / Early Blight",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  }
+]

@@ -1,0 +1,69 @@
+[
+  {
+    "app": "Blossom",
+    "tester": "Atharva Prasanna Mokashi",
+    "plant_disease": "Pepper / Bacterial Spot",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  },
+  {
+    "app": "Plantix",
+    "tester": "Maitreya Umesh Patankar",
+    "plant_disease": "Potato / Late Blight",
+    "passed": 0,
+    "failed": 2,
+    "total": 2,
+    "pass_rate_pct": 0.0,
+    "test_cases": [
+      {
+        "id": "TC12",
+        "description": "Late Blight photo \u2013 portrait orientation, rotated 90\u00b0",
+        "images": [
+          "TC12.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 79.08,
+        "error": ""
+      },
+      {
+        "id": "TC13",
+        "description": "Overexposed Late Blight leaf photo (simulating glare/harsh sunlight)",
+        "images": [
+          "TC13.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Message: Could not proxy command to the remote server. Original error: timeout of 240000ms exceeded\nStacktrace:\nUnknownE",
+        "passed": false,
+        "category": "image_quality",
+        "execution_time_s": 268.92,
+        "error": ""
+      }
+    ]
+  },
+  {
+    "app": "Agrio",
+    "tester": "Vineet Malewar",
+    "plant_disease": "Corn / Gray Leaf Spot",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  },
+  {
+    "app": "Plant.Id",
+    "tester": "Shefali Saini",
+    "plant_disease": "Tomato / Early Blight",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  }
+]

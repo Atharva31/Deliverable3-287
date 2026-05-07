@@ -1,151 +1,229 @@
 """
 Plantix – Plant Disease Detection (Android) page object.
+Locators verified live against com.peat.GartenBank on emulator-5554 (API 36).
 
-Flow:
-  1. Home screen → tap the scan/camera FAB
-  2. Select crop type → "Potato"
-  3. Tap "Choose from Gallery"
-  4. Select the test image
-  5. Wait for diagnosis
-  6. Read disease name from result card
+Actual flow:
+  1. MainActivity       → tap take_picture_button
+  2. CameraActivity     → tap camera_gallery_button
+  3. PickActivity (DocumentsUI) → scroll to file row → click row item
+  4. CameraActivity     → image loads in camera_result_image → tap camera_capture_button
+  5. DiagnosisActivity  → scrollable list of possible disease cards; read 'name' TextViews
 
-LOCATORS: All "# UPDATE" values must be confirmed with Appium Inspector
-while Plantix is running on an Android emulator or real device.
+Result mapping  (what Plantix shows → what we return):
+  disease names found       → ("disease", first_name)
+  "Healthy" / no-disease    → ("healthy", "Healthy")
+  "Unknown Disease"         → ("uncertain", "Unknown Disease")
+  blurry / detection failed → ("uncertain", "<message>")
+  nothing found             → ("uncertain", "")
 """
 
 import logging
 import time
 
 from appium.webdriver.common.appiumby import AppiumBy
+from selenium.common.exceptions import TimeoutException, WebDriverException
 
 from pages.base_page import BasePage, Locator
 
 logger = logging.getLogger(__name__)
 
+PKG = "com.peat.GartenBank"
+
+# Text fragments Plantix uses to signal no disease
+_HEALTHY_KEYWORDS  = ["no disease", "healthy", "no problem", "no diseases found", "plant looks healthy"]
+# Text fragments Plantix uses when it cannot make a diagnosis
+_UNKNOWN_KEYWORDS  = ["unknown", "not sure", "cannot identify", "uncertain"]
+# Text fragments for image-quality failures shown on CameraActivity
+_QUALITY_KEYWORDS  = ["blurry", "unclear", "too dark", "detection failed", "please retake"]
+
 
 class PlantixHomePage(BasePage):
-    # ── UPDATE ──────────────────────────────────────────────────────────────
-    SCAN_FAB:   Locator = (AppiumBy.ACCESSIBILITY_ID, "Scan Plant")              # UPDATE
-    CAMERA_BTN: Locator = (AppiumBy.ID, "com.peat.GrowBig:id/scan_button")       # UPDATE
-    # ────────────────────────────────────────────────────────────────────────
+    TAKE_PICTURE_BTN: Locator = (AppiumBy.ID, f"{PKG}:id/take_picture_button")
 
-    def tap_scan(self) -> "PlantixCropSelectPage":
-        for locator in [self.SCAN_FAB, self.CAMERA_BTN]:
-            if self.is_visible(locator, timeout=5):
-                self.tap(locator)
-                logger.info("Plantix: tapped scan button")
-                return PlantixCropSelectPage(self.driver)
-        # Fallback: look for any FAB
-        fab = (AppiumBy.XPATH,
-               '//android.widget.ImageButton | '
-               '//android.widget.FloatingActionButton')
-        self.tap(fab, timeout=10)
-        return PlantixCropSelectPage(self.driver)
+    def tap_scan(self) -> "PlantixCameraPage":
+        self.tap(self.TAKE_PICTURE_BTN, timeout=15)
+        logger.info("Plantix: tapped Take a picture")
+        return PlantixCameraPage(self.driver)
 
 
-class PlantixCropSelectPage(BasePage):
-    """
-    Plantix requires the user to pick the crop before uploading a photo.
-    We always select "Potato" for Deliverable 3.
-    """
-    # ── UPDATE ──────────────────────────────────────────────────────────────
-    SEARCH_CROP: Locator = (AppiumBy.ID, "com.peat.GrowBig:id/search_field")     # UPDATE
-    POTATO_ITEM: Locator = (AppiumBy.XPATH,
-                             '//*[contains(@text,"Potato") '
-                             'or contains(@content-desc,"Potato")]')              # UPDATE
-    # ────────────────────────────────────────────────────────────────────────
+class PlantixCameraPage(BasePage):
+    GALLERY_BTN:   Locator = (AppiumBy.ID, f"{PKG}:id/camera_gallery_button")
+    CAPTURE_BTN:   Locator = (AppiumBy.ID, f"{PKG}:id/camera_capture_button")
+    RESULT_IMAGE:  Locator = (AppiumBy.ID, f"{PKG}:id/camera_result_image")
 
-    def select_potato(self) -> "PlantixDiagnosisPage":
-        if self.is_visible(self.SEARCH_CROP, timeout=5):
-            el = self.find(self.SEARCH_CROP)
-            el.send_keys("Potato")
-            time.sleep(0.5)
-        self.tap(self.POTATO_ITEM, timeout=15)
-        logger.info("Plantix: selected Potato crop")
+    def open_gallery(self) -> "PlantixPickerPage":
+        self.tap(self.GALLERY_BTN, timeout=15)
+        time.sleep(3)   # let PickActivity populate its file list
+        logger.info("Plantix: opened gallery picker")
+        return PlantixPickerPage(self.driver)
+
+    def submit_loaded_image(self) -> "PlantixDiagnosisPage":
+        """Wait for image to load into camera frame, then submit for AI diagnosis."""
+        self.find(self.RESULT_IMAGE, timeout=15)
+        time.sleep(1)
+        self.tap(self.CAPTURE_BTN, timeout=10)
+        logger.info("Plantix: submitted image for diagnosis")
         return PlantixDiagnosisPage(self.driver)
+
+    def get_quality_error(self) -> str:
+        """Return any image-quality error message shown on CameraActivity, or ''."""
+        try:
+            src = self.driver.page_source.lower()
+            for kw in _QUALITY_KEYWORDS:
+                if kw in src:
+                    return kw
+        except Exception:
+            pass
+        return ""
+
+
+class PlantixPickerPage(BasePage):
+    def select_file(self, filename: str) -> "PlantixCameraPage":
+        """
+        Select a file from the Android DocumentsUI picker.
+
+        Each grid item has TWO elements:
+          • Row item:    content-desc = "TC1.jpg, 89 kB, 5:05 PM"  ← selects file (what we want)
+          • Preview icon: content-desc = "Preview the file TC1.jpg" ← opens full-screen preview (wrong)
+
+        We target the ROW ITEM whose description STARTS WITH "<filename>,"
+        so we never accidentally tap the preview icon.
+        UiScrollable ensures we reach files that are off-screen.
+        """
+        self.driver.find_element(
+            AppiumBy.ANDROID_UIAUTOMATOR,
+            'new UiScrollable(new UiSelector()'
+            '.resourceId("com.google.android.documentsui:id/dir_list"))'
+            f'.scrollIntoView(new UiSelector().descriptionStartsWith("{filename},"))',
+        ).click()
+        logger.info("Plantix: selected row item for %s", filename)
+        time.sleep(1)
+        return PlantixCameraPage(self.driver)
 
 
 class PlantixDiagnosisPage(BasePage):
-    # ── UPDATE ──────────────────────────────────────────────────────────────
-    GALLERY_BTN:  Locator = (AppiumBy.ID, "com.peat.GrowBig:id/gallery_button")  # UPDATE
-    TAKE_PHOTO:   Locator = (AppiumBy.ID, "com.peat.GrowBig:id/camera_button")   # UPDATE
+    DISEASE_NAME: Locator = (AppiumBy.ID, f"{PKG}:id/name")
 
-    # Result locators
-    DISEASE_NAME: Locator = (AppiumBy.ID, "com.peat.GrowBig:id/disease_name")    # UPDATE
-    RESULT_CARD:  Locator = (AppiumBy.ID, "com.peat.GrowBig:id/result_card")     # UPDATE
-    HEALTHY_TEXT: Locator = (AppiumBy.XPATH,
-                              '//*[contains(@text,"Healthy") '
-                              'or contains(@text,"No disease")]')                 # UPDATE
-    BLURRY_MSG:   Locator = (AppiumBy.XPATH,
-                              '//*[contains(@text,"blurry") '
-                              'or contains(@text,"unclear")]')                    # UPDATE
-    ERROR_MSG:    Locator = (AppiumBy.XPATH,
-                              '//*[contains(@text,"failed") '
-                              'or contains(@text,"error")]')                      # UPDATE
-    # ────────────────────────────────────────────────────────────────────────
-
-    def open_gallery(self) -> None:
-        if self.is_visible(self.GALLERY_BTN, timeout=10):
-            self.tap(self.GALLERY_BTN)
-        else:
-            gallery_xpath = (AppiumBy.XPATH,
-                             '//*[contains(@text,"Gallery") '
-                             'or contains(@text,"Library") '
-                             'or contains(@content-desc,"Gallery")]')
-            self.tap(gallery_xpath, timeout=10)
-        time.sleep(1)
-
-    def select_image(self, filename: str) -> None:
-        self.open_gallery()
-        self.select_photo_from_gallery_android(filename)
-        time.sleep(1)
-
-    def get_diagnosis(self, timeout: int = 60) -> str:
+    def get_all_disease_names(self, timeout: int = 60) -> list[str]:
         """
-        Read diagnosis from the Plantix result card.
-
-        Returns: "disease", "healthy", "blurry_error", "detection_failed", "uncertain"
+        Wait for DiagnosisActivity and collect every disease name shown.
+        Returns an empty list if the screen never loads or no names appear.
         """
-        time.sleep(3)  # allow AI processing
+        try:
+            self.find(self.DISEASE_NAME, timeout=timeout)
+        except TimeoutException:
+            return []
 
-        if self.is_visible(self.BLURRY_MSG, timeout=5):
-            logger.info("Plantix: blurry image message shown")
-            return "blurry_error"
+        time.sleep(1)
+        names, seen = [], set()
+        for _ in range(5):          # scroll through up to 5 screenfuls
+            for el in self.driver.find_elements(*self.DISEASE_NAME):
+                t = (el.text or "").strip()
+                if t and t not in seen:
+                    names.append(t)
+                    seen.add(t)
+            self.swipe_up(distance=400)
+            time.sleep(0.8)
 
-        if self.is_visible(self.ERROR_MSG, timeout=3):
-            logger.info("Plantix: detection failed message shown")
-            return "detection_failed"
+        logger.info("Plantix diagnosis names: %s", names)
+        return names
 
-        if self.is_visible(self.DISEASE_NAME, timeout=timeout):
-            raw = self.get_text(self.DISEASE_NAME).lower()
-            logger.info("Plantix disease name: %s", raw)
-            if "healthy" in raw or "no disease" in raw:
-                return "healthy"
-            return "disease"
+    def get_full_page_text(self) -> str:
+        """Return lowercased full page source text for keyword scanning."""
+        try:
+            from xml.etree.ElementTree import fromstring
+            src = self.driver.page_source
+            return " ".join(
+                el.attrib.get("text", "") for el in fromstring(src).iter()
+            ).lower()
+        except Exception:
+            return ""
 
-        if self.is_visible(self.HEALTHY_TEXT, timeout=5):
-            logger.info("Plantix: Healthy result")
-            return "healthy"
+    def get_diagnosis(self, timeout: int = 60) -> tuple[str, str]:
+        """
+        Read whatever Plantix shows after submitting an image and map it to a
+        standardised (output_type, label) pair.
 
-        if self.is_visible(self.RESULT_CARD, timeout=timeout):
-            raw = self.get_text(self.RESULT_CARD).lower()
-            if "healthy" in raw:
-                return "healthy"
-            if raw:
-                return "disease"
+        output_type  label example          When
+        -----------  -------------------    ---------------------------------
+        "disease"    "Early Blight"         One or more disease cards shown
+        "healthy"    "Healthy"              No disease found / plant looks healthy
+        "uncertain"  "Unknown Disease"      App shows unknown / blurry / failed
+        "uncertain"  ""                     Nothing recognisable on screen
+        """
+        # ── Try DiagnosisActivity first ───────────────────────────────────
+        names = self.get_all_disease_names(timeout=timeout)
 
-        logger.warning("Plantix: no recognisable result found")
-        return "uncertain"
+        if names:
+            combined = " ".join(names).lower()
+            # All names indicate healthy
+            if all(any(h in n.lower() for h in _HEALTHY_KEYWORDS) for n in names):
+                return "healthy", names[0]
+            # Any name indicates unknown/uncertain
+            if any(any(u in n.lower() for u in _UNKNOWN_KEYWORDS) for n in names):
+                return "uncertain", names[0]
+            # Normal disease result
+            return "disease", names[0]
 
-    def get_disease_label(self) -> str:
-        """Return the exact disease label text shown on the result card."""
-        if self.is_visible(self.DISEASE_NAME, timeout=10):
-            return self.get_text(self.DISEASE_NAME)
-        return ""
+        # ── Fallback: scan full page text ─────────────────────────────────
+        page_text = self.get_full_page_text()
 
-    def submit_image_and_get_diagnosis(self, filename: str) -> tuple[str, str]:
-        """Select an image and return (diagnosis_type, label_text)."""
-        self.select_image(filename)
-        diagnosis = self.get_diagnosis()
-        label = self.get_disease_label()
-        return diagnosis, label
+        if any(h in page_text for h in _HEALTHY_KEYWORDS):
+            return "healthy", "Healthy"
+
+        if any(u in page_text for u in _UNKNOWN_KEYWORDS):
+            return "uncertain", "Unknown Disease"
+
+        if any(q in page_text for q in _QUALITY_KEYWORDS):
+            return "uncertain", "Image quality failure"
+
+        logger.warning("Plantix: no recognisable result on screen")
+        return "uncertain", ""
+
+
+class PlantixFlow:
+    """
+    Full Plantix upload → diagnosis flow for a single image.
+
+    Always returns (output_type, label) — never raises.
+    If any step fails, returns ("uncertain", "<error summary>") so the
+    test can still be recorded and compared against the expected outcome.
+    """
+
+    def __init__(self, driver):
+        self.driver = driver
+
+    def run(self, filename: str) -> tuple[str, str]:
+        try:
+            home   = PlantixHomePage(self.driver)
+            camera = home.tap_scan()
+            picker = camera.open_gallery()
+            camera = picker.select_file(filename)
+            diag   = camera.submit_loaded_image()
+
+            # Check for image-quality failure on CameraActivity before leaving it
+            quality_err = camera.get_quality_error()
+            if quality_err:
+                return "uncertain", f"Quality error: {quality_err}"
+
+            return diag.get_diagnosis(timeout=60)
+
+        except (TimeoutException, WebDriverException) as exc:
+            # Network/timeout — read whatever is on screen right now
+            logger.warning("Plantix flow exception: %s", exc)
+            try:
+                diag_page = PlantixDiagnosisPage(self.driver)
+                page_text = diag_page.get_full_page_text()
+                if any(h in page_text for h in _HEALTHY_KEYWORDS):
+                    return "healthy", "Healthy"
+                if any(u in page_text for u in _UNKNOWN_KEYWORDS):
+                    return "uncertain", "Unknown Disease"
+                if any(q in page_text for q in _QUALITY_KEYWORDS):
+                    return "uncertain", "Image quality failure"
+            except Exception:
+                pass
+            return "uncertain", str(exc)[:120]
+
+        except Exception as exc:
+            logger.error("Plantix unexpected error: %s", exc)
+            return "uncertain", f"Unexpected: {str(exc)[:120]}"

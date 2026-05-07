@@ -1,0 +1,69 @@
+[
+  {
+    "app": "Blossom",
+    "tester": "Atharva Prasanna Mokashi",
+    "plant_disease": "Pepper / Bacterial Spot",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  },
+  {
+    "app": "Plantix",
+    "tester": "Maitreya Umesh Patankar",
+    "plant_disease": "Potato / Late Blight",
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate_pct": 100.0,
+    "test_cases": [
+      {
+        "id": "TC1",
+        "description": "Early Late Blight \u2013 small dark patches, <20% leaf covered",
+        "images": [
+          "TC1.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Early Blight",
+        "passed": true,
+        "category": "positive",
+        "execution_time_s": 0.0,
+        "error": ""
+      },
+      {
+        "id": "TC7",
+        "description": "Healthy potato leaves \u2013 core negative test #1",
+        "images": [
+          "TC7.jpg"
+        ],
+        "expected_label": "Healthy Plant",
+        "actual_label": "Healthy",
+        "passed": true,
+        "category": "negative",
+        "execution_time_s": 0.0,
+        "error": ""
+      }
+    ]
+  },
+  {
+    "app": "Agrio",
+    "tester": "Vineet Malewar",
+    "plant_disease": "Corn / Gray Leaf Spot",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  },
+  {
+    "app": "Plant.Id",
+    "tester": "Shefali Saini",
+    "plant_disease": "Tomato / Early Blight",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  }
+]

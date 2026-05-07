@@ -101,6 +101,16 @@ def final_report(register_apps_with_reporter):
     logger.info("Automation results saved to: %s", out)
 
 
+def pytest_sessionfinish(session, exitstatus):
+    """Auto-generate the comprehensive HTML report after every pytest run."""
+    try:
+        import generate_report
+        generate_report.main()
+        print("\n\nAutomation report → reports/automation_report.html")
+    except Exception as exc:
+        print(f"\n[report] Could not generate automation_report.html: {exc}")
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Function-scoped driver fixtures – one Appium session per test
 # ─────────────────────────────────────────────────────────────────────────────
@@ -115,8 +125,22 @@ def blossom_driver():
 
 @pytest.fixture
 def plantix_driver():
-    """Appium driver for Plantix (Android)."""
+    """Appium driver for Plantix (Android). Forces MainActivity on every test."""
+    import subprocess
+    from pathlib import Path as _Path
+    _ADB = str(_Path.home() / "Library/Android/sdk/platform-tools/adb")
+    _PKG = "com.peat.GartenBank"
+    _MAIN = "com.rob.plantix.base.activities.MainActivity"
+
     driver = create_driver("plantix")
+
+    # Appium with noReset=True doesn't always launch the app.
+    # Use adb am start to force the specific activity every time.
+    subprocess.run(
+        [_ADB, "shell", "am", "start", "-n", f"{_PKG}/{_MAIN}"],
+        check=True, capture_output=True,
+    )
+    time.sleep(4)
     yield driver
     quit_driver(driver)
 

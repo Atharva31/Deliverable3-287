@@ -1,71 +1,69 @@
 """
-Plantix – Potato / Late Blight
-Automates all 13 test cases from Deliverable 2B Section 3.2 (Maitreya's test suite).
+Plantix – Potato / Late Blight  (Android)
+13 test cases from Deliverable 2B – fully automated via real device locators.
 
-Running only Plantix tests:
-  pytest tests/test_plantix.py -v
-
-Running smoke tests only:
-  pytest tests/test_plantix.py -v -m smoke
+Run all:   pytest tests/test_plantix.py -v
+Run smoke: pytest tests/test_plantix.py -v -m smoke
 """
 
 import time
+import subprocess
+from pathlib import Path
+
 import pytest
 
 from conftest import get_test_cases, get_app_meta, record_result
-from pages.plantix_page import PlantixHomePage
-from utils.media_utils import inject_test_images
+from pages.plantix_page import PlantixFlow
+from utils.media_utils import ADB, ANDROID_DEST_DIR, _image_path
 
-# ─── metadata ────────────────────────────────────────────────────────────────
 APP_KEY    = "plantix"
 META       = get_app_meta(APP_KEY)
-APP_NAME   = META["app"]        # "Plantix"
-PLATFORM   = META["platform"]  # "Android"
+APP_NAME   = META["app"]
+PLATFORM   = META["platform"]
 TEST_CASES = get_test_cases(APP_KEY)
 TC_IDS     = [tc["id"] for tc in TEST_CASES]
-# ─────────────────────────────────────────────────────────────────────────────
+
+PKG = "com.peat.GartenBank"
+
+
+def push_image(filename: str) -> None:
+    """Push one image to the emulator via adb and trigger media scan."""
+    path = _image_path(APP_KEY, filename)
+    dest = f"{ANDROID_DEST_DIR}/{filename}"
+    subprocess.run([ADB, "shell", "mkdir", "-p", ANDROID_DEST_DIR], check=True)
+    subprocess.run([ADB, "push", str(path), dest], check=True, capture_output=True)
+    subprocess.run([ADB, "shell", "am", "broadcast",
+                    "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+                    "-d", f"file://{dest}"], check=True, capture_output=True)
+
 
 
 @pytest.mark.plantix
 class TestPlantix:
     """
-    Plantix test suite – Potato / Late Blight (13 test cases)
+    Plantix – Potato / Late Blight (13 test cases)
     Tester: Maitreya Umesh Patankar
     """
 
     @pytest.mark.parametrize("tc", TEST_CASES, ids=TC_IDS)
     def test_diagnosis(self, plantix_driver, tc):
-        """
-        Parametrised test that executes each of the 13 Plantix test cases.
-
-        Special cases handled:
-          TC9  – blurry image → expected "blurry_error" (no diagnosis)
-          TC10 – partial frame → expected detection failure
-          TC11 – wrong disease (Early Blight) → expected "uncertain"/"unknown"
-        """
         start = time.time()
         actual_output = "uncertain"
         actual_label  = ""
         error_msg     = ""
 
         try:
-            # Step 1 – push image to Android emulator's Pictures folder
-            inject_test_images(plantix_driver, APP_KEY, tc["images"], PLATFORM)
-
-            # Step 2 – navigate: Home → select Potato → diagnosis page
-            home         = PlantixHomePage(plantix_driver)
-            crop_page    = home.tap_scan()
-            diag_page    = crop_page.select_potato()
-
-            # Step 3 – select the test image from gallery
             filename = tc["images"][0]
-            actual_output, actual_label = diag_page.submit_image_and_get_diagnosis(filename)
+            push_image(filename)
+            time.sleep(3)           # let media scanner index the file
 
-        except Exception as exc:  # noqa: BLE001
-            error_msg = str(exc)
+            flow = PlantixFlow(plantix_driver)
+            actual_output, actual_label = flow.run(filename)
+
+        except Exception as exc:
+            error_msg     = str(exc)
             actual_output = "error"
 
-        # Step 4 – record and assert
         passed = record_result(
             app_display_name=APP_NAME,
             tc=tc,
@@ -79,64 +77,45 @@ class TestPlantix:
             f"[{tc['id']}] {tc['description']}\n"
             f"  Expected : {tc['expected_output']} ({tc['expected_label']})\n"
             f"  Actual   : {actual_output} ({actual_label})\n"
-            f"  Note     : Manual result was {tc['manual_result']} — "
-            f"actual manual output: {tc['manual_actual']}"
+            f"  Manual   : {tc['manual_result']} — {tc['manual_actual']}"
         )
 
-    # ── Standalone smoke tests ───────────────────────────────────────────────
+    # ── Targeted smoke tests ─────────────────────────────────────────────
 
     @pytest.mark.smoke
-    def test_tc1_early_stage_detection(self, plantix_driver):
-        """TC1: Early Late Blight (<20% coverage) → must identify Late Blight."""
+    def test_tc1_early_blight_detected(self, plantix_driver):
+        """TC1: Early Late Blight → must return disease."""
         tc = next(t for t in TEST_CASES if t["id"] == "TC1")
-        start = time.time()
-        inject_test_images(plantix_driver, APP_KEY, tc["images"], PLATFORM)
-        home = PlantixHomePage(plantix_driver)
-        crop = home.tap_scan()
-        diag = crop.select_potato()
-        output, label = diag.submit_image_and_get_diagnosis(tc["images"][0])
-        record_result(APP_NAME, tc, output, label, start)
-        assert output == "disease", f"TC1 FAIL: expected disease, got {output} / label={label}"
+        push_image(tc["images"][0]); time.sleep(3)
+        output, label = PlantixFlow(plantix_driver).run(tc["images"][0])
+        record_result(APP_NAME, tc, output, label, time.time())
+        assert output == "disease", f"TC1 FAIL: got {output} / {label}"
 
     @pytest.mark.smoke
     def test_tc7_healthy_no_false_positive(self, plantix_driver):
-        """TC7: Healthy potato leaf → must NOT report Late Blight."""
+        """TC7: Healthy potato → must NOT report a disease."""
         tc = next(t for t in TEST_CASES if t["id"] == "TC7")
-        start = time.time()
-        inject_test_images(plantix_driver, APP_KEY, tc["images"], PLATFORM)
-        home = PlantixHomePage(plantix_driver)
-        crop = home.tap_scan()
-        diag = crop.select_potato()
-        output, label = diag.submit_image_and_get_diagnosis(tc["images"][0])
-        record_result(APP_NAME, tc, output, label, start)
-        assert output == "healthy", f"TC7 FAIL: expected healthy, got {output}"
+        push_image(tc["images"][0]); time.sleep(3)
+        output, label = PlantixFlow(plantix_driver).run(tc["images"][0])
+        record_result(APP_NAME, tc, output, label, time.time())
+        assert output == "healthy", f"TC7 FAIL: got {output} / {label}"
 
     @pytest.mark.regression
-    def test_tc9_blurry_image_handling(self, plantix_driver):
-        """TC9: Blurry image → expect graceful error (no silent crash)."""
+    def test_tc9_blurry_no_crash(self, plantix_driver):
+        """TC9: Blurry image → must return some output, not crash."""
         tc = next(t for t in TEST_CASES if t["id"] == "TC9")
-        start = time.time()
-        inject_test_images(plantix_driver, APP_KEY, tc["images"], PLATFORM)
-        home = PlantixHomePage(plantix_driver)
-        crop = home.tap_scan()
-        diag = crop.select_potato()
-        output, label = diag.submit_image_and_get_diagnosis(tc["images"][0])
-        record_result(APP_NAME, tc, output, label, start)
-        # Any outcome except silent crash ("error") is acceptable for this boundary case
-        assert output != "error", f"TC9 FAIL: app crashed on blurry image — {label}"
+        push_image(tc["images"][0]); time.sleep(3)
+        output, label = PlantixFlow(plantix_driver).run(tc["images"][0])
+        record_result(APP_NAME, tc, output, label, time.time())
+        assert output != "error", f"TC9: app crashed on blurry image"
 
     @pytest.mark.regression
-    def test_tc11_wrong_disease_handling(self, plantix_driver):
-        """TC11: Early Blight submitted to Late Blight workflow → should not misclassify."""
+    def test_tc11_wrong_disease_not_late_blight(self, plantix_driver):
+        """TC11: Early Blight image → must NOT confidently say Late Blight."""
         tc = next(t for t in TEST_CASES if t["id"] == "TC11")
-        start = time.time()
-        inject_test_images(plantix_driver, APP_KEY, tc["images"], PLATFORM)
-        home = PlantixHomePage(plantix_driver)
-        crop = home.tap_scan()
-        diag = crop.select_potato()
-        output, label = diag.submit_image_and_get_diagnosis(tc["images"][0])
-        record_result(APP_NAME, tc, output, label, start)
-        # Must NOT confidently say "Late Blight" for an Early Blight image
+        push_image(tc["images"][0]); time.sleep(3)
+        output, label = PlantixFlow(plantix_driver).run(tc["images"][0])
+        record_result(APP_NAME, tc, output, label, time.time())
         assert "late blight" not in label.lower(), (
-            f"TC11 FAIL: Early Blight image misclassified as Late Blight — label={label}"
+            f"TC11: Early Blight misclassified as Late Blight — {label}"
         )

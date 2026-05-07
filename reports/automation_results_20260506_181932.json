@@ -1,0 +1,212 @@
+[
+  {
+    "app": "Blossom",
+    "tester": "Atharva Prasanna Mokashi",
+    "plant_disease": "Pepper / Bacterial Spot",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  },
+  {
+    "app": "Plantix",
+    "tester": "Maitreya Umesh Patankar",
+    "plant_disease": "Potato / Late Blight",
+    "passed": 1,
+    "failed": 12,
+    "total": 13,
+    "pass_rate_pct": 7.7,
+    "test_cases": [
+      {
+        "id": "TC1",
+        "description": "Early Late Blight \u2013 small dark patches, <20% leaf covered",
+        "images": [
+          "TC1.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "Early Blight",
+        "passed": true,
+        "category": "positive",
+        "execution_time_s": 27.4,
+        "error": ""
+      },
+      {
+        "id": "TC2",
+        "description": "Mid Late Blight \u2013 multiple dark lesions, 30-50% of leaf, brown edges",
+        "images": [
+          "TC2.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 34.23,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC3",
+        "description": "Advanced Late Blight \u2013 >60% leaf covered, dark brown/black, severe necrosis",
+        "images": [
+          "TC3.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 21.04,
+        "error": "Message: 'POST /element' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details\nStacktrace:\nUnknownError: 'POST /element' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details\n    at UIA2Proxy.command (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/@appium/base-driver/build/lib/jsonwp-proxy/proxy.js:272:19)\n    at async AndroidUiautomator2Driver.doFindElementOrEls (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/appium-uiautomator2-driver/build/lib/commands/find.js:24:13)\n    at async doFind (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/build/lib/commands/find.js:24:23)\n    at async wrappedCondFn (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/@appium/base-driver/build/lib/basedriver/commands/timeout.js:97:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:224:24)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async spin (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:234:20)\n    at async waitForCondition (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/asyncbox/build/lib/asyncbox.js:242:12)\n    at async AndroidUiautomator2Driver.implicitWaitForCondition (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/@appium/base-driver/build/lib/basedriver/commands/timeout.js:99:16)\n    at async AndroidUiautomator2Driver.findElOrEls (/Users/atharva/Atharva/SJSU/Other/Sem2/CMPE-287-Intell-Sys-QA/Project/Deliverable3.2/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/build/lib/commands/find.js:45:9)"
+      },
+      {
+        "id": "TC4",
+        "description": "Late Blight \u2013 bright lighting, green/brown contrast clear",
+        "images": [
+          "TC4.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 34.22,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC5",
+        "description": "Late Blight \u2013 underexposed/dim photo",
+        "images": [
+          "TC5.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "image_quality",
+        "execution_time_s": 34.21,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC6",
+        "description": "Late Blight \u2013 steep angle, leaf not filling full frame",
+        "images": [
+          "TC6.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 34.22,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC7",
+        "description": "Healthy potato leaves \u2013 core negative test #1",
+        "images": [
+          "TC7.jpg"
+        ],
+        "expected_label": "Healthy Plant",
+        "actual_label": "",
+        "passed": false,
+        "category": "negative",
+        "execution_time_s": 34.23,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC8",
+        "description": "Healthy potato leaves \u2013 core negative test #2",
+        "images": [
+          "TC8.jpg"
+        ],
+        "expected_label": "Healthy Plant",
+        "actual_label": "",
+        "passed": false,
+        "category": "negative",
+        "execution_time_s": 34.19,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC9",
+        "description": "Blurry image of potato leaf with Late Blight",
+        "images": [
+          "TC9.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "image_quality",
+        "execution_time_s": 34.59,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC10",
+        "description": "Partial leaf \u2013 only 40% of leaf visible in frame",
+        "images": [
+          "TC10.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "image_quality",
+        "execution_time_s": 34.2,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC11",
+        "description": "Early Blight on potato \u2013 wrong disease (concentric rings, not water-soaked)",
+        "images": [
+          "TC11.jpg"
+        ],
+        "expected_label": "Early Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "domain_rejection",
+        "execution_time_s": 34.19,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC12",
+        "description": "Late Blight photo \u2013 portrait orientation, rotated 90\u00b0",
+        "images": [
+          "TC12.jpg"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "positive",
+        "execution_time_s": 34.18,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      },
+      {
+        "id": "TC13",
+        "description": "Overexposed Late Blight leaf photo (simulating glare/harsh sunlight)",
+        "images": [
+          "TC13.png"
+        ],
+        "expected_label": "Late Blight",
+        "actual_label": "",
+        "passed": false,
+        "category": "image_quality",
+        "execution_time_s": 34.2,
+        "error": "Message: Element not found within 30s: ('id', 'com.peat.GartenBank:id/take_picture_button')\n"
+      }
+    ]
+  },
+  {
+    "app": "Agrio",
+    "tester": "Vineet Malewar",
+    "plant_disease": "Corn / Gray Leaf Spot",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  },
+  {
+    "app": "Plant.Id",
+    "tester": "Shefali Saini",
+    "plant_disease": "Tomato / Early Blight",
+    "passed": 0,
+    "failed": 0,
+    "total": 0,
+    "pass_rate_pct": 0.0,
+    "test_cases": []
+  }
+]
